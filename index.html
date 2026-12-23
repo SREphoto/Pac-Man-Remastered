@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Pac-Man Remastered 3D</title>
+  </head>
+  <body>
+    <main class="viewport">
+      <canvas
+        id="game-canvas"
+        role="img"
+        aria-label="Pac-Man Remastered 3D industrial reactor and bio-lab maze arena"
+      ></canvas>
+
+      <!-- Floating score & power popups -->
+      <div id="popup-layer" class="popup-layer" aria-hidden="true"></div>
+
+      <!-- Loading screen -->
+      <div id="loading-screen" class="loading-screen" role="status" aria-live="polite">
+        <div class="loading-card">
+          <div class="loading-badge">SECTOR INITIALIZATION</div>
+          <h1>PAC-MAN REMASTERED</h1>
+          <p class="loading-sub">Streaming 3D Bio-Lab, Toxic Containment &amp; RBMK Reactor Arena…</p>
+          <div class="progress-track" aria-hidden="true">
+            <div id="loading-bar" class="progress-fill"></div>
+          </div>
+          <div id="loading-pct" class="loading-pct">0%</div>
+        </div>
+      </div>
+
+      <!-- Top HUD Bar -->
+      <header class="hud-top" aria-label="Game telemetry">
+        <div class="hud-group hud-scores">
+          <div class="stat-pill">
+            <span class="stat-label">SCORE</span>
+            <strong id="hud-score" class="stat-value">0</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">HIGH</span>
+            <strong id="hud-high" class="stat-value">0</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">SECTOR</span>
+            <strong id="hud-level" class="stat-value">1</strong>
+          </div>
+          <div class="stat-pill stat-pill-wide">
+            <span class="stat-label">CELLS LEFT</span>
+            <strong id="hud-remaining" class="stat-value">0</strong>
+          </div>
+        </div>
+
+        <div class="hud-group hud-status">
+          <div class="stat-pill stat-zone">
+            <span class="stat-label">ZONE</span>
+            <strong id="hud-zone" class="stat-value">CENTRAL HUB</strong>
+          </div>
+          <div id="power-banner" class="power-banner" hidden>
+            POWER SURGE <span id="power-timer">6.0s</span>
+          </div>
+          <div class="stat-pill" aria-label="Remaining lives">
+            <span class="stat-label">LIVES</span>
+            <strong id="hud-lives" class="stat-value lives-dots">●●●</strong>
+          </div>
+        </div>
+
+        <div class="hud-actions" role="toolbar" aria-label="Game controls">
+          <button type="button" id="btn-camera" class="hud-btn" title="Switch camera (C)">
+            CAM: <span id="hud-cam">TACTICAL</span>
+          </button>
+          <button type="button" id="btn-mute" class="hud-btn" aria-pressed="false" title="Toggle sound (M)">
+            SOUND: ON
+          </button>
+          <button type="button" id="btn-pause" class="hud-btn" title="Pause game (P / Esc)">
+            PAUSE
+          </button>
+        </div>
+      </header>
+
+      <!-- Bottom controls hint / Touch D-Pad -->
+      <footer class="hud-bottom">
+        <div class="controls-hint">
+          <span><kbd>WASD</kbd> / <kbd>Arrows</kbd> Move</span>
+          <span><kbd>C</kbd> Camera</span>
+          <span><kbd>M</kbd> Mute</span>
+          <span><kbd>P</kbd> Pause</span>
+        </div>
+
+        <div class="touch-dpad" aria-label="Directional touch controls">
+          <button type="button" class="dpad-btn dpad-up" data-dir="UP" aria-label="Move Up">▲</button>
+          <button type="button" class="dpad-btn dpad-left" data-dir="LEFT" aria-label="Move Left">◀</button>
+          <button type="button" class="dpad-btn dpad-down" data-dir="DOWN" aria-label="Move Down">▼</button>
+          <button type="button" class="dpad-btn dpad-right" data-dir="RIGHT" aria-label="Move Right">▶</button>
+        </div>
+      </footer>
+
+      <div id="sr-status" class="sr-only" role="status" aria-live="polite"></div>
+    </main>
+
+    <!-- Start / Ready Modal -->
+    <dialog id="start-dialog" aria-labelledby="start-title" closedby="none">
+      <div class="modal-card">
+        <div class="modal-kicker">3D INDUSTRIAL ARENA</div>
+        <h1 id="start-title">PAC-MAN REMASTERED</h1>
+        <p class="modal-desc">
+          Navigate the Bio-Labs, Central Hub, Toxic Containment catwalks, and RBMK Reactor Hall.
+          Collect all energy pellets and 12 glowing Power Batteries while outsmarting Blinky, Pinky, Inky, and Clyde.
+        </p>
+        <ul class="legend-list">
+          <li><span class="dot dot-pellet"></span> Energy Pellet (+10 pts)</li>
+          <li><span class="dot dot-battery"></span> Power Battery (+50 pts &amp; Ghost Vulnerability)</li>
+          <li><span class="dot dot-door"></span> Blast Doors auto-open on proximity</li>
+        </ul>
+        <form method="dialog" class="modal-actions">
+          <button type="submit" value="play" class="btn-primary" autofocus>LAUNCH MISSION</button>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- Pause Modal -->
+    <dialog id="pause-dialog" aria-labelledby="pause-title" closedby="closerequest">
+      <div class="modal-card">
+        <div class="modal-kicker">SYSTEM PAUSED</div>
+        <h1 id="pause-title">MISSION PAUSED</h1>
+        <p class="modal-desc">
+          Switch between Tactical Follow, Overhead Arcade, or Free Orbit camera anytime with <kbd>C</kbd>.
+        </p>
+        <form method="dialog" class="modal-actions">
+          <button type="submit" value="resume" class="btn-primary" autofocus>RESUME</button>
+          <button type="submit" value="restart" class="btn-secondary">RESTART</button>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- Game Over Modal -->
+    <dialog id="gameover-dialog" aria-labelledby="gameover-title" closedby="none">
+      <div class="modal-card">
+        <div class="modal-kicker">CONTAINMENT BREACH</div>
+        <h1 id="gameover-title">GAME OVER</h1>
+        <div class="final-stats">
+          <div class="final-stat">
+            <span>FINAL SCORE</span>
+            <strong id="final-score">0</strong>
+          </div>
+          <div class="final-stat">
+            <span>HIGH SCORE</span>
+            <strong id="final-high">0</strong>
+          </div>
+          <div class="final-stat">
+            <span>SECTOR REACHED</span>
+            <strong id="final-level">1</strong>
+          </div>
+        </div>
+        <form method="dialog" class="modal-actions">
+          <button type="submit" value="retry" class="btn-primary" autofocus>PLAY AGAIN</button>
+        </form>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

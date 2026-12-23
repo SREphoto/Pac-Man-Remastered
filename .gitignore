@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.DS_Store
+
+# Raw unoptimized source 3D assets (exceeds GitHub 100 MB limit; web-optimized GLB lives in public/models/)
+/pac-man_remaster.glb
+/Pac-Man_Remaster.usdz
+/pac-man-remaster/
